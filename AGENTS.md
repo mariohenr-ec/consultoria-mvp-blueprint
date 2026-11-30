@@ -14,3 +14,4 @@
 - Parse spreadsheets in the browser with read-excel-file and PapaParse, then validate all submitted rows again on the server; formulas are never executed.
 - Store action plans as separate owner-scoped Cloud records using authenticated server functions and shared validation; their list and totals must not depend on the presence of saved analyses or include demo records.
 - Store integration configuration metadata as owner-scoped records validated by authenticated server functions; never store provider credentials there or claim a source is connected before a real provider authorization and sync have succeeded.
+- Sync SAP (OData, Basic auth) and SQL Server (via HTTPS bridge API; workerd cannot open TDS connections) in authenticated server functions using project secrets; map records through the shared spreadsheet parser and write every run to owner-scoped sync_logs.
