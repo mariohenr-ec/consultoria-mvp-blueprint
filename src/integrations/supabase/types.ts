@@ -101,6 +101,81 @@ export type Database = {
         }
         Relationships: []
       }
+      finding_events: {
+        Row: {
+          action: string
+          actor: string
+          created_at: string
+          detail: string
+          finding_key: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          action: string
+          actor: string
+          created_at?: string
+          detail?: string
+          finding_key: string
+          id?: string
+          user_id?: string
+        }
+        Update: {
+          action?: string
+          actor?: string
+          created_at?: string
+          detail?: string
+          finding_key?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      finding_evidences: {
+        Row: {
+          created_at: string
+          file_name: string
+          finding_key: string
+          id: string
+          mime_type: string
+          removed_at: string | null
+          removed_reason: string
+          sha256: string
+          size_bytes: number
+          storage_path: string
+          uploaded_by: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          file_name: string
+          finding_key: string
+          id?: string
+          mime_type?: string
+          removed_at?: string | null
+          removed_reason?: string
+          sha256: string
+          size_bytes: number
+          storage_path: string
+          uploaded_by: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          file_name?: string
+          finding_key?: string
+          id?: string
+          mime_type?: string
+          removed_at?: string | null
+          removed_reason?: string
+          sha256?: string
+          size_bytes?: number
+          storage_path?: string
+          uploaded_by?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       integration_configs: {
         Row: {
           auth_method: string

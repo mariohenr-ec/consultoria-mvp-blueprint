@@ -6,8 +6,9 @@ import { analyzeFinding } from "@/lib/finding-ai.functions";
 import { DataTable, HBars, KpiCard, Panel, RiskBadge } from "./kit";
 import { Button } from "./ui/button";
 import { cn } from "@/lib/utils";
+import { AuditTrail, EvidencePanel, useLogFindingEvent } from "./evidence-panel";
 
-const tabs = ["Detalhes", "Contexto", "Evidências", "Transações relacionadas", "Histórico", "Análise de IA"] as const;
+const tabs = ["Detalhes", "Contexto", "Evidências", "Transações relacionadas", "Histórico", "Análise de IA", "Trilha de auditoria"] as const;
 
 export function LiveRiskDetail({ row, analysis, all }: { row: Evaluated; analysis: Analysis | undefined; all: Evaluated[] }) {
   const [tab, setTab] = useState<(typeof tabs)[number]>("Detalhes");
@@ -71,10 +72,7 @@ export function LiveRiskDetail({ row, analysis, all }: { row: Evaluated; analysi
       )}
       {tab === "Evidências" && (
         <div className="mt-4 grid grid-cols-2 gap-3">
-          <div className="rounded-lg border p-3">
-            <div className="mb-2 text-[14px] font-semibold">Arquivos anexados</div>
-            <div className="flex items-center gap-3 py-1.5 text-[12.5px] text-muted-foreground"><FileText className="h-6 w-6 text-info" strokeWidth={1.5} />Nenhum anexo enviado para esta transação. O envio de arquivos estará disponível na próxima evolução.</div>
-          </div>
+          <EvidencePanel findingKey={row.key} />
           <div className="rounded-lg border p-3 text-[12.5px]">
             <div className="mb-1 text-[14px] font-semibold">Dados estatísticos mundiais</div>
             <p className="mb-2 text-muted-foreground">Comprovam o impacto potencial destacado:</p>
@@ -110,12 +108,14 @@ export function LiveRiskDetail({ row, analysis, all }: { row: Evaluated; analysi
         </div>
       )}
       {tab === "Análise de IA" && <AiAnalysis row={row} history={{ sameType: sameType.length, sameSupplier: sameSupplier.length, total: all.length }} />}
+      {tab === "Trilha de auditoria" && <AuditTrail findingKey={row.key} />}
     </Panel>
   );
 }
 
 function AiAnalysis({ row, history }: { row: Evaluated; history: { sameType: number; sameSupplier: number; total: number } }) {
   const run = useServerFn(analyzeFinding);
+  const log = useLogFindingEvent(row.key);
   const [busy, setBusy] = useState(false);
   const [text, setText] = useState("");
   const [error, setError] = useState("");
@@ -124,7 +124,7 @@ function AiAnalysis({ row, history }: { row: Evaluated; history: { sameType: num
     try {
       const result = await run({ data: { id: row.id, description: row.description, supplier: row.supplier, category: row.category, value: row.value, date: row.date, level: row.level, reasons: row.reasons, analysis: row.analysis, policy: row.policy, reviewer: row.reviewer, system: row.system, type: row.type, control: row.control, history } });
       if (result.error) setError(result.error);
-      else setText(result.text);
+      else { setText(result.text); void log("Análise de IA gerada"); }
     } catch { setError("Não foi possível gerar a análise. Tente novamente."); }
     finally { setBusy(false); }
   }
