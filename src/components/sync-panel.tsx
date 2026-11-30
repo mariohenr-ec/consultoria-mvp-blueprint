@@ -30,7 +30,7 @@ export function SyncLogPanel() {
   if (!userId) return null;
   const logs = q.data ?? [];
   const failures = logs.filter(l => l.status !== "Sucesso");
-  return <Panel className="mb-3" title="Registro de falhas de sincronização" suffix={logs[0] ? `(última: ${new Date(logs[0].created_at).toLocaleString("pt-BR")})` : undefined}>
+  return <Panel className="mb-3" title="Registro de falhas de sincronização" suffix={logs[0] ? `(última: ${new Date(logs[0].created_at).toLocaleString("pt-BR")})` : ""}>
     {q.isPending ? <p role="status" className="text-sm text-muted-foreground">Carregando…</p> : q.isError ? <p role="alert" className="text-sm">Não foi possível carregar o registro.</p> : !failures.length ? <p className="text-sm text-muted-foreground">{logs.length ? "Nenhuma falha nas últimas sincronizações." : "Nenhuma sincronização executada ainda."}</p> :
       <div className="overflow-x-auto"><table className="w-full text-[12.5px]"><thead><tr className="text-left text-muted-foreground">{["Data", "Fonte", "Situação", "Lidos", "Rejeitados", "Importados", "Erro"].map(h => <th key={h} className="py-1 pr-3 font-medium">{h}</th>)}</tr></thead>
         <tbody>{failures.map(l => <tr key={l.id} className="border-t align-top"><td className="py-1.5 pr-3 whitespace-nowrap">{new Date(l.created_at).toLocaleString("pt-BR")}</td><td className="pr-3">{l.source}</td><td className={`pr-3 font-medium ${l.status === "Falha" ? "text-critical" : "text-medium"}`}>{l.status}</td><td className="pr-3">{l.records_read}</td><td className="pr-3">{l.records_rejected}</td><td className="pr-3">{l.records_imported}</td><td className="max-w-md">{l.message}</td></tr>)}</tbody></table></div>}
