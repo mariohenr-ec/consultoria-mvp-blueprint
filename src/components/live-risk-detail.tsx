@@ -6,6 +6,7 @@ import { analyzeFinding } from "@/lib/finding-ai.functions";
 import { DataTable, HBars, KpiCard, Panel, RiskBadge } from "./kit";
 import { Button } from "./ui/button";
 import { cn } from "@/lib/utils";
+import { ReviewBar } from "./review-bar";
 import { AuditTrail, EvidencePanel, useLogFindingEvent } from "./evidence-panel";
 
 const tabs = ["Detalhes", "Contexto", "Evidências", "Transações relacionadas", "Histórico", "Análise de IA", "Trilha de auditoria"] as const;
@@ -29,6 +30,7 @@ export function LiveRiskDetail({ row, analysis, all }: { row: Evaluated; analysi
         </div>
         <span className="text-[13px] text-muted-foreground">#{row.id}</span>
       </div>
+      <ReviewBar findingKey={row.key} />
       <div className="mt-3 flex flex-wrap gap-8 border-b text-[13.5px]">
         {tabs.map(t => <button key={t} onClick={() => setTab(t)} className={cn("-mb-px border-b-2 px-2 pb-2", tab === t ? "border-info font-medium text-info" : "border-transparent text-muted-foreground")}>{t}</button>)}
       </div>
