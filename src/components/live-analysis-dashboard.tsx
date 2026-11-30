@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import { FileText, AlertTriangle, ShieldCheck, ClipboardList, Database, Coins } from "lucide-react";
 import { useAnalyses } from "./analysis-provider";
@@ -10,7 +10,7 @@ import { Input } from "./ui/input";
 import { Button } from "./ui/button";
 import { axis } from "@/lib/data";
 
-export function LiveAnalysisDashboard({ title, subtitle }: { title: string; subtitle: string }) {
+export function LiveAnalysisDashboard({ title, subtitle, titleAction, top }: { title: string; subtitle: string; titleAction?: ReactNode; top?: ReactNode }) {
   const { analyses, loading, error, refresh, period } = useAnalyses();
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Evaluated | null>(null);
@@ -44,7 +44,8 @@ export function LiveAnalysisDashboard({ title, subtitle }: { title: string; subt
   }, {})).sort(([a], [b]) => a.localeCompare(b)).map(([date, v]) => ({ date: date.split("-").reverse().join("/"), ...v }));
   const visible = (isRisks ? stats.findings : isCompliance ? stats.rows.filter(r => r.control !== "Conforme") : stats.rows).filter(r => `${r.id} ${r.description} ${r.supplier} ${r.area}`.toLowerCase().includes(query.toLowerCase()));
   return <>
-    <PageHeader title={title} subtitle={subtitle} action={isReports ? "Novo Relatório" : "Nova análise"} onAction={isReports ? () => setReportOpen(true) : undefined} />
+    <PageHeader title={title} subtitle={subtitle} action={isReports ? "Novo Relatório" : "Nova análise"} onAction={isReports ? () => setReportOpen(true) : undefined} titleAction={titleAction} />
+    {top}
     {isReports && <NewReportDialog open={reportOpen} onOpenChange={setReportOpen} stats={stats} periodText={periodLabel(period)} analysesCount={filtered.length} />}
     {loading ? <p role="status">Carregando análises…</p> : error ? <div role="alert" className="flex items-center gap-3"><p>Não foi possível carregar suas análises.</p><Button onClick={() => refresh()}>Tentar novamente</Button></div> : <>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b pb-3 text-sm text-muted-foreground"><span>{number(filtered.length)} análises salvas · {periodLabel(period)}</span><span>{filtered.at(-1)?.start_date} — {filtered[0]?.end_date}</span></div>

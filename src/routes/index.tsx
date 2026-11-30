@@ -7,6 +7,7 @@ import { inPeriod, maxDate } from "@/lib/analysis";
 import { pageHead } from "@/lib/head";
 import { useAnalyses } from "@/components/analysis-provider";
 import { LiveAnalysisDashboard } from "@/components/live-analysis-dashboard";
+import { SyncButton, SyncLogPanel } from "@/components/sync-panel";
 
 export const Route = createFileRoute("/")({
   head: pageHead("Visão geral", "Panorama da auditoria contínua com os principais indicadores e achados em tempo real."),
@@ -19,10 +20,11 @@ function Overview() {
   const { analyses, userId, loading, error, period } = useAnalyses();
   const ref = maxDate(findings.map((f) => f.date));
   const visibleFindings = findings.filter((f) => inPeriod(f.date, period, ref));
-  if (userId && (analyses.length || loading || error)) return <LiveAnalysisDashboard title="Visão geral" subtitle="Panorama da auditoria contínua com os principais indicadores e achados em tempo real." />;
+  if (userId && (analyses.length || loading || error)) return <LiveAnalysisDashboard title="Visão geral" subtitle="Panorama da auditoria contínua com os principais indicadores e achados em tempo real." titleAction={<SyncButton />} top={<SyncLogPanel />} />;
   return (
     <>
-      <PageHeader title="Visão geral" subtitle="Panorama da auditoria contínua com os principais indicadores e achados em tempo real." />
+      <PageHeader title="Visão geral" subtitle="Panorama da auditoria contínua com os principais indicadores e achados em tempo real." titleAction={<SyncButton />} />
+      <SyncLogPanel />
       <div className="grid grid-cols-4 gap-3">
         <KpiCard icon={FileText} tone="info" value="2,4 M" label="Transações analisadas" delta="+12%" />
         <KpiCard icon={AlertTriangle} tone="critical" value="37" label="Achados de risco" delta="-28%" good={false} />

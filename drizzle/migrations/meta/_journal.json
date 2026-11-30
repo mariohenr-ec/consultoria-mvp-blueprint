@@ -29,6 +29,13 @@
       "when": 1793963607955,
       "tag": "0003_create_integration_configs",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796072048912,
+      "tag": "0004_create_sync_logs",
+      "breakpoints": true
     }
   ]
 }

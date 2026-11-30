@@ -197,17 +197,19 @@ export function PageHeader({
   subtitle,
   action,
   onAction,
+  titleAction,
 }: {
   title: string;
   subtitle: string;
   action?: string;
   onAction?: (() => void) | undefined;
+  titleAction?: ReactNode | undefined;
 }) {
   const { setOpen, userId, email } = useAnalyses();
   return (
     <header className="mb-4 flex items-start justify-between gap-6">
       <div>
-        <h1 className="text-[34px] font-bold leading-tight tracking-tight">{title}</h1>
+        <div className="flex flex-wrap items-center gap-3"><h1 className="text-[34px] font-bold leading-tight tracking-tight">{title}</h1>{titleAction}</div>
         <p className="text-[16px] text-muted-foreground">{subtitle}</p>
       </div>
       <div className="flex flex-col items-end gap-3">

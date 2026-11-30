@@ -55,7 +55,7 @@ export function LiveRiskDetail({ row, analysis, all }: { row: Evaluated; analysi
             {[
               { t: `Transação ${row.id} registrada na fonte (${row.system})`, d: row.date.split("-").reverse().join("/"), who: row.supplier },
               ...(analysis ? [
-                { t: `Incluída na análise “${analysis.name}” por ${analysis.source === "Planilha" ? "importação de planilha" : "preenchimento manual"}`, d: new Date(analysis.created_at).toLocaleString("pt-BR"), who: analysis.reviewer },
+                { t: `Incluída na análise “${analysis.name}” por ${analysis.source === "Planilha" ? "importação de planilha" : analysis.source === "Integração" ? "sincronização de integração" : "preenchimento manual"}`, d: new Date(analysis.created_at).toLocaleString("pt-BR"), who: analysis.reviewer },
                 { t: `Verificações automáticas executadas sobre ${number(analysis.transactions.length)} transações`, d: new Date(analysis.created_at).toLocaleString("pt-BR"), who: "Motor de análise" },
               ] : []),
               { t: `Achado classificado como ${row.level}`, d: row.date.split("-").reverse().join("/"), who: row.reasons.length ? row.reasons.join("; ") : "Classificação manual" },

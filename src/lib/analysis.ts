@@ -26,7 +26,7 @@ export const analysisSchema = z.object({
   name: z.string().trim().min(1).max(200), start_date: z.string(), end_date: z.string(),
   area: z.string().trim().min(1).max(200), system: z.string().trim().min(1).max(200),
   policy: z.string().max(500), reviewer: z.string().trim().min(1).max(200),
-  source: z.enum(["Manual", "Planilha"]), threshold: z.number().finite().nonnegative(),
+  source: z.enum(["Manual", "Planilha", "Integração"]), threshold: z.number().finite().nonnegative(),
   transactions: z.array(transactionSchema).min(1).max(5000),
 }).superRefine((data, ctx) => {
   const validDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s;
