@@ -72,7 +72,7 @@ export function LiveRiskDetail({ row, analysis, all }: { row: Evaluated; analysi
       )}
       {tab === "Evidências" && (
         <div className="mt-4 grid grid-cols-2 gap-3">
-          <EvidencePanel findingKey={row.key} />
+          <EvidencePanel findingKey={row.key} payment={{ value: row.value, date: row.date, supplier: row.supplier }} />
           <div className="rounded-lg border p-3 text-[12.5px]">
             <div className="mb-1 text-[14px] font-semibold">Dados estatísticos mundiais</div>
             <p className="mb-2 text-muted-foreground">Comprovam o impacto potencial destacado:</p>

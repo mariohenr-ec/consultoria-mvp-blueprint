@@ -137,6 +137,7 @@ export type Database = {
           file_name: string
           finding_key: string
           id: string
+          invoice_check: Json | null
           mime_type: string
           removed_at: string | null
           removed_reason: string
@@ -151,6 +152,7 @@ export type Database = {
           file_name: string
           finding_key: string
           id?: string
+          invoice_check?: Json | null
           mime_type?: string
           removed_at?: string | null
           removed_reason?: string
@@ -165,6 +167,7 @@ export type Database = {
           file_name?: string
           finding_key?: string
           id?: string
+          invoice_check?: Json | null
           mime_type?: string
           removed_at?: string | null
           removed_reason?: string

@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Download, FileText, History, Trash2, Upload } from "lucide-react";
+import { Download, FileText, History, ScanText, Trash2, Upload } from "lucide-react";
+import { readInvoice } from "@/lib/invoice.functions";
+import type { InvoiceCheck } from "@/lib/invoice";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { addEvidence, listFindingRecords, logFindingEvent, removeEvidence } from "@/lib/evidence.functions";
@@ -27,7 +29,8 @@ export function useLogFindingEvent(findingKey: string) {
   return (action: "Evidência baixada" | "Análise de IA gerada", detail = "") => log({ data: { finding_key: findingKey, action, detail } }).then(() => client.invalidateQueries({ queryKey: ["finding-records", findingKey] })).catch(() => {});
 }
 
-export function EvidencePanel({ findingKey }: { findingKey: string }) {
+type Payment = { value: number; date: string; supplier: string };
+export function EvidencePanel({ findingKey, payment }: { findingKey: string; payment?: Payment }) {
   const { userId } = useAnalyses();
   const client = useQueryClient();
   const q = useFindingRecords(findingKey);
@@ -36,6 +39,18 @@ export function EvidencePanel({ findingKey }: { findingKey: string }) {
   const log = useLogFindingEvent(findingKey);
   const [removing, setRemoving] = useState<Evidence | null>(null);
   const [reason, setReason] = useState("");
+  const read = useServerFn(readInvoice);
+  const [reading, setReading] = useState<string | null>(null);
+  async function readNote(ev: Evidence) {
+    if (!payment) return;
+    setReading(ev.id);
+    try {
+      const r = await read({ data: { evidence_id: ev.id, payment } });
+      if (r.error) toast.error(r.error); else toast.success(`Nota conferida: ${r.check?.verdict}`);
+      await refresh();
+    } catch { toast.error("Não foi possível ler a nota. Tente novamente."); }
+    finally { setReading(null); }
+  }
   const refresh = () => client.invalidateQueries({ queryKey: ["finding-records", findingKey] });
 
   const upload = useMutation({
@@ -80,7 +95,8 @@ export function EvidencePanel({ findingKey }: { findingKey: string }) {
         <ul className="flex flex-col divide-y">
           {active.map(ev => <li key={ev.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-2 text-[12.5px]">
             <div className="flex min-w-0 items-center gap-2"><FileText className="h-5 w-5 shrink-0 text-info" strokeWidth={1.5} /><div className="min-w-0"><div className="truncate font-medium">{ev.file_name}</div><div className="text-[11px] text-muted-foreground">{kb(ev.size_bytes)} · {ev.uploaded_by} · {when(ev.created_at)} · SHA-256 {ev.sha256.slice(0, 12)}…</div></div></div>
-            <div className="flex gap-1"><Button size="icon" variant="ghost" aria-label={`Baixar ${ev.file_name}`} onClick={() => download(ev)}><Download /></Button><Button size="icon" variant="ghost" aria-label={`Retirar ${ev.file_name}`} onClick={() => { setRemoving(ev); setReason(""); }}><Trash2 /></Button></div>
+            <div className="flex gap-1">{payment && (ev.mime_type === "application/pdf" || ev.mime_type.startsWith("image/")) && <Button size="sm" variant="outline" disabled={reading !== null} onClick={() => readNote(ev)}><ScanText />{reading === ev.id ? "Lendo nota…" : ev.invoice_check ? "Ler de novo" : "Ler nota com IA"}</Button>}<Button size="icon" variant="ghost" aria-label={`Baixar ${ev.file_name}`} onClick={() => download(ev)}><Download /></Button><Button size="icon" variant="ghost" aria-label={`Retirar ${ev.file_name}`} onClick={() => { setRemoving(ev); setReason(""); }}><Trash2 /></Button></div>
+            {ev.invoice_check && <InvoiceResult check={ev.invoice_check} />}
           </li>)}
         </ul>
         {removing && <div className="mt-2 rounded-md bg-muted p-2 text-[12.5px]">
@@ -102,6 +118,21 @@ export function AuditTrail({ findingKey }: { findingKey: string }) {
       {q.isPending ? <p role="status" className="text-[12.5px] text-muted-foreground">Carregando…</p> : !events.length ? <p className="text-[12.5px] text-muted-foreground">Nenhuma ação registrada neste achado ainda.</p> :
         <ol className="flex flex-col gap-2 text-[12.5px]">{events.map(e => <li key={e.id} className="grid grid-cols-[150px_minmax(0,1fr)] gap-3 border-l-2 border-info pl-3"><span className="text-muted-foreground">{when(e.created_at)}</span><span className="min-w-0"><strong>{e.action}</strong> por {e.actor}{e.detail && <span className="block truncate text-muted-foreground">{e.detail}</span>}</span></li>)}</ol>}
       <p className="mt-2 text-[11px] text-muted-foreground">Registros permanentes: não podem ser editados nem apagados.</p>
+    </div>
+  );
+}
+
+const tone = { ok: "text-low", divergente: "text-critical", "atenção": "text-medium" } as const;
+function InvoiceResult({ check }: { check: InvoiceCheck }) {
+  const x = check.extracted;
+  const vt = check.verdict === "Confere" ? "bg-low/10 text-low" : check.verdict === "Divergente" ? "bg-critical/10 text-critical" : "bg-medium/10 text-medium";
+  return (
+    <div className="col-span-2 rounded-md bg-muted/60 p-2 text-[12px]">
+      <div className="mb-1 flex flex-wrap items-center gap-2"><span className={`rounded px-2 py-0.5 font-semibold ${vt}`}>{check.verdict}</span><span className="text-muted-foreground">Leitura por IA · confiança {x.confidence} · {new Date(check.checked_at).toLocaleString("pt-BR")}</span></div>
+      <div className="mb-1 text-muted-foreground">Nota {x.invoice_number || "s/ número"} · {x.issuer_name || "emitente não identificado"}</div>
+      <ul className="flex flex-col gap-0.5">{check.items.map((i, n) => <li key={n}><strong className={tone[i.status]}>{i.label}:</strong> {i.detail}</li>)}</ul>
+      {x.notes && <p className="mt-1 text-[11px] text-muted-foreground">{x.notes}</p>}
+      <p className="mt-1 text-[11px] text-muted-foreground">Revise os dados extraídos antes de concluir o achado.</p>
     </div>
   );
 }

@@ -4,7 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { addEvidenceSchema, evidencePath, findingKey, logEventSchema, removeEvidenceSchema, type Evidence, type FindingEvent } from "./evidence";
 
 const actorOf = (claims: Record<string, unknown>) => String(claims["email"] ?? "usuário");
-const EVIDENCE_COLS = "id,file_name,storage_path,size_bytes,mime_type,sha256,uploaded_by,removed_at,removed_reason,created_at";
+const EVIDENCE_COLS = "id,file_name,storage_path,size_bytes,mime_type,sha256,uploaded_by,removed_at,removed_reason,created_at,invoice_check";
 
 export const listFindingRecords = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).inputValidator(d => z.object({ finding_key: findingKey }).parse(d)).handler(async ({ data, context }): Promise<{ evidences: Evidence[]; events: FindingEvent[] }> => {
   const [ev, lg] = await Promise.all([
@@ -12,7 +12,7 @@ export const listFindingRecords = createServerFn({ method: "GET" }).middleware([
     context.supabase.from("finding_events").select("id,action,detail,actor,created_at").eq("finding_key", data.finding_key).order("created_at", { ascending: false }).limit(100),
   ]);
   if (ev.error || lg.error) throw new Error("Não foi possível carregar evidências e trilha.");
-  return { evidences: ev.data ?? [], events: lg.data ?? [] };
+  return { evidences: (ev.data ?? []) as unknown as Evidence[], events: lg.data ?? [] };
 });
 
 export const addEvidence = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator(d => addEvidenceSchema.parse(d)).handler(async ({ data, context }) => {

@@ -1,0 +1,1 @@
+ALTER TABLE public.finding_evidences ADD COLUMN invoice_check jsonb;
